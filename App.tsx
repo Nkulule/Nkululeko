@@ -17,7 +17,6 @@ const App: React.FC = () => {
   const [authInitialView, setAuthInitialView] = useState<'login' | 'signup' | 'choice'>('choice');
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
 
-  // Persistence logic (simulated auth)
   useEffect(() => {
     const saved = localStorage.getItem('fcf_user_id');
     if (saved) {
@@ -70,7 +69,7 @@ const App: React.FC = () => {
     return Object.entries(stats).map(([name, value]) => ({ name, value }));
   }, [contributions]);
 
-  const handleAddContribution = (amount: number, note: string) => {
+  const handleAddContribution = (amount: number, note: string, paymentMethod: 'Apple Pay' | 'Google Pay' | 'EFT') => {
     if (!currentUser) return;
     
     const newContribution: Contribution = {
@@ -80,6 +79,7 @@ const App: React.FC = () => {
       amount,
       date: new Date().toISOString().split('T')[0],
       note,
+      paymentMethod,
     };
     setContributions(prev => [newContribution, ...prev]);
     setIsModalOpen(false);
@@ -96,31 +96,32 @@ const App: React.FC = () => {
     const percentage = Math.round((totalAmount / TARGET_AMOUNT) * 100);
     
     let content = `FAMILY CHRISTMAS FUND (FCF) - OFFICIAL STATEMENT\n`;
-    content += `================================================\n`;
+    content += `========================================================================\n`;
     content += `Generated on: ${dateStr}\n`;
     content += `Requested by: ${currentUser.name}\n\n`;
     content += `SUMMARY:\n`;
-    content += `------------------------------------------------\n`;
+    content += `------------------------------------------------------------------------\n`;
     content += `Total Funds Saved: R${totalAmount.toLocaleString()}\n`;
     content += `Target Goal:       R${TARGET_AMOUNT.toLocaleString()}\n`;
     content += `Progress:          ${percentage}%\n`;
     content += `Days Remaining:    ${Math.ceil((new Date(WITHDRAWAL_DATE).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days\n\n`;
     content += `TRANSACTION HISTORY:\n`;
-    content += `------------------------------------------------\n`;
-    content += `DATE       | NAME            | AMOUNT | NOTE\n`;
-    content += `-----------|-----------------|--------|------------------\n`;
+    content += `------------------------------------------------------------------------\n`;
+    content += `DATE       | NAME            | METHOD      | AMOUNT | NOTE\n`;
+    content += `-----------|-----------------|-------------|--------|-------------------\n`;
     
     [...contributions]
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
       .forEach(c => {
         const date = new Date(c.date).toLocaleDateString().padEnd(10);
         const name = c.userName.slice(0, 15).padEnd(15);
+        const method = (c.paymentMethod || 'Initial').padEnd(11);
         const amount = `R${c.amount}`.padEnd(6);
         const note = c.note || '-';
-        content += `${date} | ${name} | ${amount} | ${note}\n`;
+        content += `${date} | ${name} | ${method} | ${amount} | ${note}\n`;
       });
 
-    content += `\n================================================\n`;
+    content += `\n========================================================================\n`;
     content += `Merry Christmas and Happy Saving!\n`;
 
     const blob = new Blob([content], { type: 'text/plain' });

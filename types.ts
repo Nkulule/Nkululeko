@@ -6,6 +6,7 @@ export interface Contribution {
   amount: number;
   date: string;
   note?: string;
+  paymentMethod?: 'Apple Pay' | 'Google Pay' | 'EFT';
 }
 
 export interface FamilyMember {
